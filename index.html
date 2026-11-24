@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; media-src https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'">
+<title>This or That</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0d1414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="This or That">
+</head>
+<body data-view="home">
+<header class="bar">
+  <div class="bar-left">
+    <button class="pill" id="homeBtn" title="Back to categories (Esc)">← Categories</button>
+    <div class="brand">This or That</div>
+  </div>
+  <div class="bar-right">
+    <span id="count"></span>
+    <button class="pill" id="mute" aria-pressed="false">Sound on</button>
+    <button class="pill" id="profileBtn">Your profile</button>
+  </div>
+</header>
+
+<section id="home">
+  <div class="home-inner">
+    <h1 class="home-title">What do you want to be asked about?</h1>
+    <p class="home-sub">Pick a category and play through its questions. Each one has a set number, so you can finish it.</p>
+    <div id="decks" class="decks"></div>
+  </div>
+</section>
+
+<div class="prompt" id="promptBox"><div id="cat"></div><h1 id="prompt"></h1></div>
+
+<main id="stage">
+  <button class="half" id="h0" data-side="0">
+    <div class="backdrop"></div>
+    <div class="content"><div class="art"></div><div class="title"></div><div class="tag"></div></div>
+    <kbd class="key">←</kbd>
+  </button>
+  <div class="seam" aria-hidden="true"><span>or</span></div>
+  <button class="half" id="h1" data-side="1">
+    <div class="backdrop"></div>
+    <div class="content"><div class="art"></div><div class="title"></div><div class="tag"></div></div>
+    <kbd class="key">→</kbd>
+  </button>
+</main>
+
+<div class="controls">
+  <button class="pill" id="undo" title="Undo (Z)">Undo</button>
+  <button class="pill" id="skip" title="Skip (↓)">Skip</button>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Your profile">
+  <div class="drawer-head">
+    <h2>Your profile</h2>
+    <button class="ghost" id="closeDrawer">Close</button>
+  </div>
+  <p class="muted" id="pcount"></p>
+  <div class="actions">
+    <button class="primary" id="saveMem">Save to Claude's memory</button>
+    <button class="ghost" id="copyRep">Copy report</button>
+  </div>
+  <div class="actions">
+    <button class="ghost" id="exportAns">Export answers</button>
+    <button class="ghost" id="importAns">Import answers</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="muted small">Export here and import on your other device to move or merge answers. Importing never deletes anything.</p>
+  <section><h3>What stands out</h3><div id="standout"></div></section>
+  <section><h3>Things you might not know about yourself</h3><div id="insights"></div></section>
+  <section><h3>Your love language</h3><div id="lovelang"></div></section>
+  <div id="bars"></div>
+  <section><h3>Winning so far</h3><div id="favs"></div></section>
+  <button class="danger" id="reset">Delete all answers</button>
+</aside>
+
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="more-questions.js"></script>
+<script src="more-takes.js"></script>
+<script src="more-media.js"></script>
+<script src="more-style-life.js"></script>
+<script src="new-categories.js"></script>
+<script src="love-romance.js"></script>
+<script src="deeper.js"></script>
+<script src="love-more.js"></script>
+<script src="personality.js"></script>
+<script src="love-deep.js"></script>
+<script src="outside.js"></script>
+<script src="covers.js"></script>
+<script src="phone.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
