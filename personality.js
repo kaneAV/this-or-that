@@ -326,7 +326,7 @@ const INSIGHTS = [
      : pct <= 45 ? `You disagreed with ${100 - pct}% of hot takes, so you lean sceptical.`
      : `You agreed with ${pct}% of hot takes, about half. You judge each claim on its own.`; },
  (h) => { const by = {};
-   for (const a of h.answers) if (typeof a.ms === "number" && a.ms < 60000) (by[h.deckOf(a)] = by[h.deckOf(a)] || []).push(a.ms);
+   for (const a of h.answers) if (typeof a.ms === "number" && a.ms < 60000 && !TIMED[h.deckOf(a)]) (by[h.deckOf(a)] = by[h.deckOf(a)] || []).push(a.ms); // timed decks are fast by design
    const med = Object.entries(by).filter(([, v]) => v.length >= 10).map(([k, v]) => [k, v.sort((x, y) => x - y)[v.length >> 1]]).sort((x, y) => x[1] - y[1]);
    if (med.length < 4) return null;
    const [f, s] = [med[0], med[med.length - 1]], sec = (ms) => (ms / 1000).toFixed(1);

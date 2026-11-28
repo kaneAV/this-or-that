@@ -162,6 +162,9 @@ body[data-view="home"] .bar{background:linear-gradient(#0d1414 55%,transparent);
 .insight b{font-weight:600;color:#1fb5a8}
 
 .small{font-size:12.5px}
+#timer{height:4px;margin:10px -6px -4px;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--red));transform-origin:left}
+#timer.run{animation:countdown var(--ms) linear forwards}
+@keyframes countdown{to{transform:scaleX(0)}}
 
 /* phone: halves stacked top/bottom, tap instead of keys */
 @media (max-width:760px){

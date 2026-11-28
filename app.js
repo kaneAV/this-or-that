@@ -27,7 +27,9 @@ TAKES.splice(0, TAKES.length, ...firstOnly(TAKES, (t) => t));
 }
 const FIXED_SECS = Object.keys(SECTION);
 const SPLIT_TITLE = new Set(["songs", "albums", "books", "lovesongs"]); // "Title – Artist/Author" shown on two lines
-const SCENARIO_SECS = new Set(["lovescen", "everyday"]);
+const SCENARIO_SECS = new Set(["lovescen", "everyday", "button", "friendscen", "leaderwi"]);
+const TIMED = { gut: 5000, lightning: 3000 }; // timed decks: no pick in time = skipped, it comes back later
+let answerTimer;
 const VINYL = new Set(["songs", "albums", "lovesongs"]); // shown as sleeve + vinyl; songs also play previews
 const RANK_LABEL = { lovelang: "Love language ranking (share of head-to-heads won)", partner: "Partner priorities ranking (share of head-to-heads won)",
   redflags: "Dealbreaker ranking (which red flags weigh most)", greenflags: "Green-flag ranking (what wins them over most)",
@@ -232,6 +234,24 @@ function render() {
   const stage = $("#stage");
   stage.classList.remove("enter"); void stage.offsetWidth; stage.classList.add("enter");
   shownAt = performance.now();
+  startTimer(token);
+}
+
+// Countdown bar for timed decks (only when that deck itself is being played, not in Mix everything)
+function startTimer(token) {
+  clearTimeout(answerTimer);
+  const bar = $("#timer"), ms = current && current.sec === mode.deck && TIMED[mode.deck];
+  bar.classList.remove("run");
+  bar.hidden = !ms;
+  if (!ms) return;
+  bar.style.setProperty("--ms", ms + "ms");
+  void bar.offsetWidth;
+  bar.classList.add("run");
+  answerTimer = setTimeout(() => {
+    if (token !== renderToken || busy || document.body.dataset.view !== "play") return;
+    toast("Too slow! Trust your gut.");
+    advance();
+  }, ms);
 }
 
 function fillHalf(side, name, token) {
@@ -538,7 +558,7 @@ console.assert(lean(0, 2, "x", "y").startsWith("tentatively prefers **y**"), "le
 console.assert(lean(2, 2, "x", "y").startsWith("split"), "lean split");
 console.assert(FIXED.every((f) => f[0] === null || AX[f[0]]), "every fixed question has a known axis");
 console.assert(MIRRORS.every(([sv, b]) => AX[sv] && b.every(([k]) => AX[k])), "mirror axes exist");
-console.assert(FIXED.filter((f) => secOf(f) === "everyday").every((f) => f[1].indexOf(": ") > 0), "everyday scenarios have a situation");
+console.assert(FIXED.filter((f) => SCENARIO_SECS.has(secOf(f))).every((f) => f[1].indexOf(": ") > 0), "scenario questions have a situation");
 console.assert(POOLS.colours.items.every((c) => /^#[0-9a-f]{6}$/i.test(c[2])), "colours have hex values");
 console.assert(POOLS.grades.items.every((g) => g[2]), "grades have filters");
 for (const p of Object.keys(POOLS)) { // fixed sets: unique pairs, no option against itself, same list every launch

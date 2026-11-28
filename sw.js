@@ -1,6 +1,6 @@
 // Offline support: app files are cached on install and refreshed whenever the phone is online.
-const CACHE = "tot-1.7.0-mwv74eii";
-const SHELL = ["./","app.js","covers.js","data.js","deeper.js","icon-180.png","icon-192.png","icon-512.png","index.html","love-deep.js","love-more.js","love-romance.js","manifest.webmanifest","more-media.js","more-questions.js","more-style-life.js","more-takes.js","new-categories.js","outside.js","personality.js","phone.js","styles.css"];
+const CACHE = "tot-1.8.0-mx0wqlit";
+const SHELL = ["./","app.js","covers.js","data.js","deeper.js","icon-180.png","icon-192.png","icon-512.png","index.html","love-deep.js","love-more.js","love-romance.js","manifest.webmanifest","more-media.js","more-questions.js","more-style-life.js","more-takes.js","new-categories.js","outside.js","personality.js","phone.js","styles.css","tests.js","whatif-fun.js","whatif-heavy.js","whatif-people.js","whatif-worlds.js"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
