@@ -26,11 +26,11 @@ TAKES.splice(0, TAKES.length, ...firstOnly(TAKES, (t) => t));
   for (const a of answers) if (!a.axis && !a.pool && a.kind !== "take" && !a.sec) a.sec = secByPair.get(a.a + "|" + a.b);
 }
 const FIXED_SECS = Object.keys(SECTION);
-const SPLIT_TITLE = new Set(["songs", "albums", "books", "lovesongs"]); // "Title – Artist/Author" shown on two lines
-const SCENARIO_SECS = new Set(["lovescen", "everyday", "button", "friendscen", "leaderwi"]);
+const SPLIT_TITLE = new Set(["songs", "albums", "books", "lovesongs", "oliviasongs"]); // "Title – Artist/Author" shown on two lines
+const SCENARIO_SECS = new Set(["lovescen", "everyday", "button", "friendscen", "leaderwi", "gametakes", "unpopular", "haveyouever"]);
 const TIMED = { gut: 5000, lightning: 3000 }; // timed decks: no pick in time = skipped, it comes back later
 let answerTimer;
-const VINYL = new Set(["songs", "albums", "lovesongs"]); // shown as sleeve + vinyl; songs also play previews
+const VINYL = new Set(["songs", "albums", "lovesongs", "oliviasongs"]); // shown as sleeve + vinyl; songs also play previews
 const RANK_LABEL = { lovelang: "Love language ranking (share of head-to-heads won)", partner: "Partner priorities ranking (share of head-to-heads won)",
   redflags: "Dealbreaker ranking (which red flags weigh most)", greenflags: "Green-flag ranking (what wins them over most)",
   friendrole: "Friend-group role ranking", compliments: "Compliments that would mean most (how they want to be seen)", stings: "What would hurt most to hear (sore spots)",
@@ -92,7 +92,7 @@ function makeQuestion(exclude) {
   if (exclude) asked.add(keyOf(exclude));
   const d = mode.deck;
   const secs = d === "mix" ? FIXED_SECS : FIXED_SECS.includes(d) ? [d] : [];
-  const pools = d === "mix" ? Object.keys(POOLS) : POOLS[d] ? [d] : [];
+  const pools = d === "mix" ? Object.keys(POOLS).filter((p) => !HIDDEN.has(p)) : POOLS[d] ? [d] : [];
   const cands = fixedCandidates(secs, asked);
   for (const pool of pools) for (const p of pairSet(pool)) {
     if (!asked.has(p.a + "|" + p.b) && !asked.has(p.b + "|" + p.a)) cands.push({ cat: POOLS[pool].label, prompt: POOLS[pool].prompt, ...p, axis: null, pool });
@@ -165,7 +165,7 @@ function startDeck(id) {
 
 const deckCount = (id) => (id === "mix" ? answers.length : answers.filter((a) => deckOf(a) === id).length);
 function deckTotal(id) {
-  if (id === "mix") return FIXED.length + TAKES.length + Object.keys(POOLS).reduce((s, p) => s + pairSet(p).length, 0);
+  if (id === "mix") return FIXED.length + TAKES.length + Object.keys(POOLS).filter((p) => !HIDDEN.has(p)).reduce((s, p) => s + pairSet(p).length, 0);
   if (POOLS[id]) return pairSet(id).length;
   return id === "takes" ? TAKES.length : FIXED.filter((f) => secOf(f) === id).length;
 }
@@ -182,14 +182,14 @@ function tileHtml(id, i) {
 }
 function renderHome() {
   const all = [...FIXED_SECS, ...Object.keys(POOLS)], grouped = new Set(DECK_GROUPS.flatMap((g) => g[1]));
-  const groups = [...DECK_GROUPS, ["More", all.filter((id) => !grouped.has(id))]];
+  const groups = [...DECK_GROUPS, ["More", all.filter((id) => !grouped.has(id) && !HIDDEN.has(id))]];
   $("#decks").innerHTML = `<div class="deck-grid">${tileHtml("mix", 0)}</div>` + groups
     .map(([title, ids]) => [title, ids.filter((id) => all.includes(id))])
     .filter(([, ids]) => ids.length)
     .map(([title, ids]) => `<h2 class="deck-group">${esc(title)}</h2><div class="deck-grid">${ids.map(tileHtml).join("")}</div>`).join("");
   for (const id of Object.keys(POOLS)) {
     const bg = document.querySelector(`.tile[data-deck="${id}"] .tile-bg`);
-    if (NO_MEDIA.has(id) && !PAINTED.has(id)) continue; // text pools keep their gradient
+    if (!bg || (NO_MEDIA.has(id) && !PAINTED.has(id))) continue; // hidden decks have no tile; text pools keep their gradient
     if (id === "colours") bg.style.background = `linear-gradient(90deg,${shuffle([...POOLS.colours.items]).slice(0, 5).map((c, i) => `${c[2]} ${i * 20}% ${(i + 1) * 20}%`).join(",")})`;
     else if (id === "fonts") { loadFont("Abril Fatface"); bg.style.background = "#1b2a49"; document.querySelector('.tile[data-deck="fonts"] .tile-aa').style.fontFamily = '"Abril Fatface"'; }
     else if (id === "powers") bg.style.background = "radial-gradient(120% 90% at 50% 0%,#5a2a82,#120a1c 70%)";
